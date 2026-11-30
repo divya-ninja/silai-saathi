@@ -1,0 +1,10 @@
+{
+  "name": "Silai Saathi",
+  "short_name": "Silai Saathi",
+  "description": "Voice-first order book for tailors",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#fbf6ee",
+  "theme_color": "#26245c",
+  "icons": [{ "src": "icon.svg", "sizes": "any", "type": "image/svg+xml" }]
+}

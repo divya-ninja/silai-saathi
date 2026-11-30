@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#26245c">
+  <meta name="description" content="Silai Saathi: a voice-first order book for India's tailors. Speak the order, it remembers.">
+  <title>Silai Saathi · सिलाई साथी</title>
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="top">
+    <div class="brand">
+      <img src="icon.svg" alt="" width="40" height="40">
+      <div>
+        <h1>Silai Saathi <span class="deva">सिलाई साथी</span></h1>
+        <p class="tag">Bolo, order ho gaya. Voice order book for tailors.</p>
+      </div>
+    </div>
+    <div class="chips">
+      <span class="chip" id="netChip" title="Internet">● Online</span>
+      <span class="chip" id="engineChip" title="Speech engine">Voice: …</span>
+      <button class="chip btn-chip" id="settingsBtn" aria-expanded="false" aria-controls="settings">⚙ Settings</button>
+    </div>
+  </header>
+
+  <section id="settings" class="settings" hidden>
+    <label><input type="checkbox" id="optSpeak" checked> Speak replies out loud</label>
+    <label><input type="checkbox" id="optHandsFree" checked> Hands-free: listen again after a question</label>
+    <label>Mic language
+      <select id="optLang">
+        <option value="en-IN">Hinglish / English (en-IN)</option>
+        <option value="hi-IN">हिंदी (hi-IN)</option>
+      </select>
+    </label>
+    <label>Reply voice <select id="optVoice"><option value="">Auto (Indian voice)</option></select></label>
+    <div class="wispr-status" id="wisprStatus"></div>
+    <button class="ghost" id="resetDemo">Reset demo data</button>
+  </section>
+
+  <main class="layout">
+    <section class="card convo" aria-label="Conversation">
+      <div class="card-head">
+        <h2>Baat-cheet <small>Conversation</small></h2>
+      </div>
+      <div id="log" class="log" aria-live="polite"></div>
+      <div class="try">
+        <span>Try saying:</span>
+        <div id="examples" class="examples"></div>
+      </div>
+    </section>
+
+    <section class="side">
+      <article class="card order-card" id="draftCard" aria-label="Current order">
+        <div class="card-head">
+          <h2>Order card <small id="draftState">Waiting for an order</small></h2>
+        </div>
+        <div id="draftEmpty" class="empty">
+          <p>Say an order, for example:</p>
+          <p class="quote">"Riya ka blue suit, chest 36, waist 30, sleeves 22, round neck, Friday tak."</p>
+        </div>
+        <form id="draftForm" class="draft" hidden autocomplete="off">
+          <div class="grid2">
+            <label data-k="customer">Customer <input name="customer" placeholder="Name"></label>
+            <label data-k="phone">Phone <input name="phone" inputmode="tel" placeholder="Optional"></label>
+            <label data-k="garment">Garment <input name="garment" placeholder="Suit, kurta…"></label>
+            <label data-k="color">Colour / fabric <input name="colorFabric" placeholder="Blue cotton"></label>
+            <label data-k="delivery">Delivery <input name="delivery" type="date"></label>
+            <label data-k="advance">Advance ₹ <input name="advance" inputmode="numeric" placeholder="0"></label>
+          </div>
+          <div class="meas" id="measGrid"></div>
+          <div class="notes" id="notesRow"></div>
+          <div class="draft-actions">
+            <p class="hint" id="draftHint">Say <b>"haan"</b> to save or say what to change, e.g. <b>"waist 31"</b>.</p>
+            <button type="button" class="ghost" id="draftCancel">Cancel</button>
+            <button type="button" class="primary" id="draftSave">Save order</button>
+          </div>
+        </form>
+      </article>
+
+      <article class="card" aria-label="Orders">
+        <div class="tabs" role="tablist">
+          <button role="tab" class="tab active" data-tab="due" aria-selected="true">Deliveries</button>
+          <button role="tab" class="tab" data-tab="all" aria-selected="false">All orders</button>
+          <input type="search" id="search" placeholder="Search name or garment" aria-label="Search orders">
+        </div>
+        <div id="lists"></div>
+      </article>
+    </section>
+  </main>
+
+  <footer class="dock">
+    <div class="dock-inner">
+      <div class="wispr-box">
+        <label for="wisprInput" class="wispr-label"><span class="wf">Wispr Flow</span> Click here, hold your Wispr Flow key and speak <kbd>Fn</kbd> on Mac · <kbd>Ctrl</kbd>+<kbd>Win</kbd> on Windows</label>
+        <textarea id="wisprInput" rows="2" placeholder="Wispr Flow types your words here and Silai Saathi answers. You can also type and press Enter."></textarea>
+      </div>
+      <div class="mic-wrap">
+        <canvas id="wave" width="160" height="40" aria-hidden="true"></canvas>
+        <button id="mic" class="mic" aria-label="Tap and speak">
+          <svg viewBox="0 0 24 24" width="38" height="38" aria-hidden="true"><path fill="currentColor" d="M12 15a3.5 3.5 0 0 0 3.5-3.5v-6a3.5 3.5 0 1 0-7 0v6A3.5 3.5 0 0 0 12 15zm6-3.5a.9.9 0 1 0-1.8 0 4.2 4.2 0 0 1-8.4 0 .9.9 0 1 0-1.8 0 6 6 0 0 0 5.1 5.9V20H8.6a.9.9 0 1 0 0 1.8h6.8a.9.9 0 1 0 0-1.8h-2.5v-2.6a6 6 0 0 0 5.1-5.9z"/></svg>
+        </button>
+        <div id="micHint" class="mic-hint">Tap the mic and speak</div>
+      </div>
+    </div>
+  </footer>
+
+  <dialog id="orderDialog" class="order-dialog">
+    <form method="dialog" class="dlg-close"><button aria-label="Close">✕</button></form>
+    <div id="orderDetail"></div>
+  </dialog>
+
+  <div id="toast" class="toast" role="status" hidden></div>
+
+  <script src="parser.js"></script>
+  <script src="dialog.js"></script>
+  <script src="audio.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

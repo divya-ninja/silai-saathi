@@ -1,0 +1,18 @@
+services:
+  silai-saathi:
+    build: .
+    image: silai-saathi:latest
+    ports:
+      - "3000:3000"
+    environment:
+      - PORT=3000
+      # Optional. Leave empty to run without any keys.
+      - WISPR_API_KEY=${WISPR_API_KEY:-}
+      - SHOP_NAME=${SHOP_NAME:-Silai Saathi Tailors}
+      - SEED_DEMO=${SEED_DEMO:-true}
+    volumes:
+      - silai-data:/app/data
+    restart: unless-stopped
+
+volumes:
+  silai-data:

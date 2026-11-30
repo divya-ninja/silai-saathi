@@ -1,0 +1,12 @@
+{
+  "name": "silai-saathi",
+  "version": "1.0.0",
+  "description": "Voice-first order book for India's tailors, built with Wispr Flow.",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "test": "node --test test/parser.test.js test/dialog.test.js"
+  },
+  "engines": { "node": ">=18" },
+  "license": "MIT"
+}
